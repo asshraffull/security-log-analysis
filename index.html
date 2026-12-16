@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Log Analysis — Defensive Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">Defensive security · Educational project · Synthetic data</p>
+  <h1>Security Log Analysis</h1>
+  <p class="subtitle">Detecting suspicious login patterns in 1,055 invented login attempts
+  (1–30 November 2026). Every username, timestamp and IP address is synthetic —
+  IPs use the RFC&nbsp;5737 documentation ranges. Built to learn how defenders
+  spot attacks, not to perform them.</p>
+  <p class="author">By MD Ashraful Islam Anik · ICT student, Malta</p>
+</header>
+
+<main>
+  <section aria-label="Key numbers">
+    <div class="kpi-grid">
+      <div class="kpi"><span class="kpi-value">1,055</span><span class="kpi-label">Login attempts</span></div>
+      <div class="kpi"><span class="kpi-value">897</span><span class="kpi-label">Successful (85.0%)</span></div>
+      <div class="kpi danger"><span class="kpi-value">158</span><span class="kpi-label">Failed (15.0%)</span></div>
+      <div class="kpi"><span class="kpi-value">18 / 23</span><span class="kpi-label">Users / source IPs</span></div>
+      <div class="kpi"><span class="kpi-value">84.2%</span><span class="kpi-label">MFA on successes</span></div>
+      <div class="kpi warn"><span class="kpi-value">23</span><span class="kpi-label">Flagged items</span></div>
+    </div>
+  </section>
+
+  <section class="alert" aria-label="Highest priority finding">
+    <h2>⚠ Review first: success after 48 failures</h2>
+    <p>On <strong>18 Nov 2026 at 09:28</strong>, account <strong>j.borg</strong> logged in
+    successfully from <strong>203.0.113.77</strong> after <strong>48 failed attempts in
+    15 minutes</strong> from the same IP — with <strong>no MFA</strong>. In a real team this
+    is the first thing you verify with the user, then reset the password and require MFA.</p>
+  </section>
+
+  <section class="charts">
+    <div class="card">
+      <h2>Failed logins by hour of day</h2>
+      <p class="card-note">Two spikes stand out: 09:00 (55 failures — the brute-force-like
+      burst) and 14:00 (41 failures — the password-spraying-like pattern).
+      Normal mistakes spread thinly across working hours.</p>
+      <canvas id="hourChart" width="720" height="320" role="img"
+        aria-label="Bar chart of failed logins by hour. Peak at 09:00 with 55 failures, second peak at 14:00 with 41."></canvas>
+    </div>
+    <div class="card">
+      <h2>Top source IPs by failed logins</h2>
+      <p class="card-note">Two unknown IPs produced 84 of the 158 failures (53%).
+      Every normal user IP stayed at 7 failures or fewer for the whole month.</p>
+      <canvas id="ipChart" width="720" height="320" role="img"
+        aria-label="Bar chart of top source IPs by failed logins: 203.0.113.77 with 48, 198.51.100.214 with 36, then 7, 7 and 6."></canvas>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Flagged events</h2>
+    <p class="card-note">Every row below comes from the detection rules in
+    <code>analysis/analyze.py</code> — numbers match <code>analysis/insights.md</code> exactly.
+    Use the filters to explore each pattern.</p>
+    <div class="filters" role="group" aria-label="Filter flagged events">
+      <button type="button" class="filter-btn active" data-filter="all">All</button>
+      <button type="button" class="filter-btn" data-filter="critical">Critical</button>
+      <button type="button" class="filter-btn" data-filter="burst">Bursts &amp; busy IPs</button>
+      <button type="button" class="filter-btn" data-filter="travel">Impossible travel</button>
+      <button type="button" class="filter-btn" data-filter="unusual">Unusual hours</button>
+    </div>
+    <div class="table-wrap">
+    <table id="flagTable">
+      <thead>
+        <tr><th>Severity</th><th>Pattern</th><th>Who / where</th><th>When</th><th>Evidence</th></tr>
+      </thead>
+      <tbody>
+        <tr data-category="critical">
+          <td><span class="badge critical">Critical</span></td>
+          <td>Success after many failures</td>
+          <td>j.borg · 203.0.113.77</td>
+          <td>2026-11-18 09:28:10</td>
+          <td>48 failures in previous hour, then success, MFA: no</td>
+        </tr>
+        <tr data-category="burst">
+          <td><span class="badge high">High</span></td>
+          <td>Brute-force-like burst</td>
+          <td>j.borg · 203.0.113.77</td>
+          <td>2026-11-18 09:12:00</td>
+          <td>48 failures for 1 user in 15 min</td>
+        </tr>
+        <tr data-category="burst">
+          <td><span class="badge high">High</span></td>
+          <td>Password-spraying-like</td>
+          <td>18 usernames · 198.51.100.214</td>
+          <td>2026-11-22 14:03:00</td>
+          <td>36 failures across 18 usernames in 60 min (2 each)</td>
+        </tr>
+        <tr data-category="travel">
+          <td><span class="badge medium">Medium</span></td>
+          <td>Impossible-travel-like</td>
+          <td>a.anik</td>
+          <td>2026-11-10 10:35:00</td>
+          <td>Malta → Germany in 35 min</td>
+        </tr>
+        <tr data-category="travel">
+          <td><span class="badge medium">Medium</span></td>
+          <td>Impossible-travel-like</td>
+          <td>a.anik</td>
+          <td>2026-11-10 11:19:28</td>
+          <td>Germany → Malta in 44 min</td>
+        </tr>
+        <tr data-category="travel">
+          <td><span class="badge medium">Medium</span></td>
+          <td>Impossible-travel-like</td>
+          <td>m.camilleri</td>
+          <td>2026-11-15 12:05:00</td>
+          <td>Malta → United Kingdom in 45 min</td>
+        </tr>
+        <tr data-category="travel">
+          <td><span class="badge medium">Medium</span></td>
+          <td>Impossible-travel-like</td>
+          <td>m.camilleri</td>
+          <td>2026-11-15 12:40:36</td>
+          <td>United Kingdom → Malta in 36 min</td>
+        </tr>
+        <tr data-category="travel">
+          <td><span class="badge medium">Medium</span></td>
+          <td>Impossible-travel-like</td>
+          <td>j.borg</td>
+          <td>2026-11-25 09:40:00</td>
+          <td>Malta → Spain in 40 min</td>
+        </tr>
+        <tr data-category="unusual">
+          <td><span class="badge low">Low</span></td>
+          <td>Unusual-hour successes (02:00–04:59)</td>
+          <td>m.camilleri · 192.0.2.12</td>
+          <td>5–27 Nov 2026</td>
+          <td>5 successes, all with MFA</td>
+        </tr>
+        <tr data-category="unusual">
+          <td><span class="badge low">Low</span></td>
+          <td>Unusual-hour successes (02:00–04:59)</td>
+          <td>a.anik · 192.0.2.10</td>
+          <td>6–26 Nov 2026</td>
+          <td>4 successes, all with MFA</td>
+        </tr>
+        <tr data-category="unusual">
+          <td><span class="badge low">Low</span></td>
+          <td>Unusual-hour successes (02:00–04:59)</td>
+          <td>s.greca · 192.0.2.13</td>
+          <td>8–24 Nov 2026</td>
+          <td>3 successes, all with MFA</td>
+        </tr>
+        <tr data-category="unusual">
+          <td><span class="badge low">Low</span></td>
+          <td>Unusual-hour successes (02:00–04:59)</td>
+          <td>k.vella · 192.0.2.14</td>
+          <td>11–23 Nov 2026</td>
+          <td>2 successes, all with MFA</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="card-note">Totals: 1 burst + 2 busy IPs + 14 unusual-hour successes
+    (5 + 4 + 3 + 2) + 1 success-after-failures + 5 impossible-travel-like = 23 flagged items.
+    One foreign login can create two travel flags — the trip out and the trip back.</p>
+  </section>
+
+  <section class="card">
+    <h2>How the detection works</h2>
+    <ul class="rules">
+      <li><strong>Burst:</strong> ≥10 failures for one user+IP within 15 minutes.</li>
+      <li><strong>Busy IP:</strong> ≥15 failures from one IP within 60 minutes;
+      ≥8 different usernames means password-spraying-like, one username means brute-force-like.</li>
+      <li><strong>Unusual hour:</strong> successful login between 02:00 and 04:59.</li>
+      <li><strong>Success after failures:</strong> a success with ≥10 failures for that
+      user in the previous 60 minutes — highest priority.</li>
+      <li><strong>Impossible travel:</strong> successful logins in two different
+      (known) countries within 60 minutes.</li>
+    </ul>
+    <p class="card-note">Run it yourself: <code>python3 analysis/analyze.py</code>
+    (Python standard library only) regenerates <code>analysis/insights.md</code>.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Synthetic data for defensive learning only — no real accounts, people or systems.
+  MD Ashraful Islam Anik.</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
